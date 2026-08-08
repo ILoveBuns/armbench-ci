@@ -35,6 +35,20 @@ class ValidationTest(unittest.TestCase):
         throughput = next(check for check in checks if check.name == "Median throughput speedup")
         self.assertFalse(throughput.passed)
 
+    def test_rejects_tampered_derived_metric_even_when_policy_passes(self):
+        self.report["comparison"]["throughput_speedup"] = 99.0
+        checks = evaluate(self.report, self.policy)
+        derivation = next(
+            check for check in checks if check.name == "Median throughput speedup derivation"
+        )
+        self.assertFalse(derivation.passed)
+
+    def test_rejects_non_finite_raw_metric(self):
+        self.report["int8"]["accuracy"] = float("nan")
+        checks = evaluate(self.report, self.policy)
+        raw = next(check for check in checks if check.name == "Raw metrics")
+        self.assertFalse(raw.passed)
+
 
 if __name__ == "__main__":
     unittest.main()
