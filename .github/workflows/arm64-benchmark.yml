@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -28,7 +28,7 @@ jobs:
           python validate_report.py artifacts/report.json --output artifacts/gate.md
           cat artifacts/gate.md >> "$GITHUB_STEP_SUMMARY"
       - run: python -m unittest discover -s tests -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: armbench-report
           path: artifacts/
