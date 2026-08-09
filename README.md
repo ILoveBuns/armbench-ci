@@ -13,6 +13,10 @@ The benchmark reports:
 - peak resident memory;
 - CPU and operating-system evidence from the runner.
 
+Both model variants use the same sequential, single-threaded ONNX Runtime
+session policy. The report's `peak_rss_bytes` value is the process high-water
+RSS, rather than a post-benchmark point sample.
+
 GitHub Actions runs the benchmark on the official `ubuntu-24.04-arm` hosted
 runner, so the published artifact is native Arm64 evidence rather than an
 emulated estimate.

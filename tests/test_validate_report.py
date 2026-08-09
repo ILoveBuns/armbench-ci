@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from validate_report import evaluate, render
+from benchmark import inference_session_options, peak_rss_bytes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +49,14 @@ class ValidationTest(unittest.TestCase):
         checks = evaluate(self.report, self.policy)
         raw = next(check for check in checks if check.name == "Raw metrics")
         self.assertFalse(raw.passed)
+
+    def test_benchmark_uses_controlled_single_thread_execution(self):
+        options = inference_session_options()
+        self.assertEqual(1, options.intra_op_num_threads)
+        self.assertEqual(1, options.inter_op_num_threads)
+
+    def test_peak_rss_is_a_positive_byte_count(self):
+        self.assertGreater(peak_rss_bytes(), 0)
 
 
 if __name__ == "__main__":
