@@ -39,6 +39,17 @@ def evaluate(report: dict[str, Any], policy: dict[str, Any]) -> list[Check]:
     architecture = str(report["system"]["architecture"]).lower()
     allowed = [str(value).lower() for value in policy["allowed_architectures"]]
     checks = [Check("Native Arm architecture", architecture, "one of " + ", ".join(allowed), architecture in allowed)]
+    measurement = report.get("measurement", {})
+    for key, expected in policy.get("required_measurement", {}).items():
+        actual = measurement.get(key)
+        checks.append(
+            Check(
+                "Measurement protocol: " + key,
+                str(actual),
+                str(expected),
+                actual == expected,
+            )
+        )
     try:
         recomputed = derived_metrics(report)
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
@@ -54,13 +65,14 @@ def evaluate(report: dict[str, Any], policy: dict[str, Any]) -> list[Check]:
                 "throughput_samples_per_sec",
             )
         ]
+        positive_raw.append(float(report["peak_rss_bytes"]))
         accuracies = [float(report[model]["accuracy"]) for model in ("fp32", "int8")]
     except (KeyError, TypeError, ValueError):
         positive_raw, accuracies = [], []
     raw_valid = (
         len(recomputed) == 5
         and all(math.isfinite(value) for value in recomputed.values())
-        and len(positive_raw) == 8
+        and len(positive_raw) == 9
         and all(math.isfinite(value) and value > 0 for value in positive_raw)
         and len(accuracies) == 2
         and all(math.isfinite(value) and 0 <= value <= 1 for value in accuracies)
@@ -81,10 +93,14 @@ def evaluate(report: dict[str, Any], policy: dict[str, Any]) -> list[Check]:
         ("Accuracy delta", "accuracy_delta", "minimum_accuracy_delta", ""),
     ]
     for label, report_key, policy_key, suffix in metrics:
-        actual = float(comparison[report_key])
-        minimum = float(policy[policy_key])
+        try:
+            actual = float(comparison[report_key])
+            minimum = float(policy[policy_key])
+        except (KeyError, TypeError, ValueError):
+            actual = float("nan")
+            minimum = float("nan")
         consistent = raw_valid and math.isfinite(actual) and math.isclose(
-            actual, recomputed[report_key], rel_tol=1e-9, abs_tol=1e-9
+            actual, recomputed.get(report_key, float("nan")), rel_tol=1e-9, abs_tol=1e-9
         )
         checks.append(
             Check(
@@ -94,7 +110,16 @@ def evaluate(report: dict[str, Any], policy: dict[str, Any]) -> list[Check]:
                 consistent,
             )
         )
-        checks.append(Check(label, f"{actual:.4f}{suffix}", f">= {minimum:.4f}{suffix}", actual >= minimum))
+        checks.append(
+            Check(
+                label,
+                f"{actual:.4f}{suffix}",
+                f">= {minimum:.4f}{suffix}",
+                math.isfinite(actual)
+                and math.isfinite(minimum)
+                and actual >= minimum,
+            )
+        )
     return checks
 
 

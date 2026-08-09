@@ -3,6 +3,9 @@
 | Check | Actual | Requirement | Result |
 |---|---:|---:|:---:|
 | Native Arm architecture | aarch64 | one of aarch64, arm64 | PASS |
+| Measurement protocol: intra_op_threads | 1 | 1 | PASS |
+| Measurement protocol: inter_op_threads | 1 | 1 | PASS |
+| Measurement protocol: execution_mode | sequential | sequential | PASS |
 | Raw metrics | valid | positive finite measurements; accuracy in [0, 1] | PASS |
 | Size reduction derivation | 73.3949% | recomputed 73.3949% | PASS |
 | Size reduction | 73.3949% | >= 60.0000% | PASS |
