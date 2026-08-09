@@ -40,7 +40,7 @@ text = f"""# ArmBench CI native benchmark
 - p95 speedup: **{r['comparison']['p95_speedup']:.2f}×**
 - Median throughput speedup: **{r['comparison']['throughput_speedup']:.2f}×**
 - Accuracy delta: **{r['comparison']['accuracy_delta']:+.4f}**
-- Process RSS after benchmark: **{r['peak_rss_bytes']/1024/1024:.1f} MiB**
+- Peak process RSS: **{r['peak_rss_bytes']/1024/1024:.1f} MiB**
 """
 destination.write_text(text, encoding="utf-8")
 print(text)
