@@ -8,10 +8,10 @@ model size, latency, throughput, and process memory on a native Arm64 runner.
 
 ## Verified Arm64 result
 
-The public GitHub Actions run `31321265023` completed successfully on
+The public GitHub Actions run `31324682330` completed successfully on
 `aarch64`. Relative to FP32, INT8 reduced the model by 73.39%, improved p50
-latency by 1.06×, improved p95 latency by 1.15×, increased median throughput by
-2.83×, and changed accuracy by -0.0075. These results use five latency trials
+latency by 1.06×, improved p95 latency by 1.12×, increased median throughput by
+2.86×, and changed accuracy by -0.0075. These results use five latency trials
 and nine full-test-set throughput trials per model, making the comparison less
 sensitive to hosted-run noise. The committed JSON and Markdown reports preserve
 the exact runner, package, and measurement-protocol evidence.
@@ -39,8 +39,8 @@ comparison fields.
 ## Evidence
 
 - Repository: `https://github.com/ILoveBuns/armbench-ci`
-- Successful native run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
-- Latest policy-enforced main run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
+- Successful native run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31324682330`
+- Latest policy-enforced main run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31324682330`
 - Demo video: `https://raw.githubusercontent.com/ILoveBuns/armbench-ci/main/assets/ArmBench-CI-demo.mp4`
 - Workflow: `.github/workflows/arm64-benchmark.yml`
 - Committed report: `results/arm64-report.md`
@@ -81,7 +81,7 @@ decision as workflow artifacts.
 ### Evidence links to use
 
 - Demo: `https://raw.githubusercontent.com/ILoveBuns/armbench-ci/main/assets/ArmBench-CI-demo.mp4`
-- Latest successful policy-enforced run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
+- Latest successful policy-enforced run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31324682330`
 - Committed report: `https://github.com/ILoveBuns/armbench-ci/blob/main/results/arm64-report.md`
 - Committed gate: `https://github.com/ILoveBuns/armbench-ci/blob/main/results/arm64-gate.md`
 
