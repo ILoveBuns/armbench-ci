@@ -32,9 +32,9 @@ comparing different models or workloads.
 |---|---:|---:|---:|
 | Model size | 271.0 KiB | 72.1 KiB | **73.39% smaller** |
 | Accuracy | 0.4163 | 0.4088 | **-0.0075** |
-| p50 latency | 0.0138 ms | 0.0130 ms | **1.07× faster** |
-| p95 latency | 0.0147 ms | 0.0134 ms | **1.10× faster** |
-| Median throughput | 1,189,746.8 samples/s | 2,689,066.6 samples/s | **2.26× higher** |
+| p50 latency | 0.0135 ms | 0.0127 ms | **1.06× faster** |
+| p95 latency | 0.0149 ms | 0.0130 ms | **1.15× faster** |
+| Median throughput | 354,391.1 samples/s | 1,002,905.9 samples/s | **2.83× higher** |
 
 These values come from the committed, machine-readable
 [`results/arm64-report.json`](results/arm64-report.json), produced on a four-CPU
@@ -86,7 +86,8 @@ Watch the narrated 1080p [ArmBench CI demo on YouTube](https://youtu.be/ddOx7i0y
 The exact published artifact remains available at
 [`assets/ArmBench-CI-demo.mp4`](assets/ArmBench-CI-demo.mp4) for reproducibility.
 The current 130.815-second artifact is H.264/AAC and matches the dynamic INT8
-implementation and committed 2.26× median-throughput evidence.
+implementation. Its 2.26× throughput slide records an earlier valid native run;
+the current committed single-thread result is 2.83×.
 
 ## Why this matters
 

@@ -8,10 +8,10 @@ model size, latency, throughput, and process memory on a native Arm64 runner.
 
 ## Verified Arm64 result
 
-The public GitHub Actions run `30758735011` completed successfully on
+The public GitHub Actions run `31321265023` completed successfully on
 `aarch64`. Relative to FP32, INT8 reduced the model by 73.39%, improved p50
-latency by 1.07×, improved p95 latency by 1.10×, increased median throughput by
-2.26×, and changed accuracy by -0.0075. These results use five latency trials
+latency by 1.06×, improved p95 latency by 1.15×, increased median throughput by
+2.83×, and changed accuracy by -0.0075. These results use five latency trials
 and nine full-test-set throughput trials per model, making the comparison less
 sensitive to hosted-run noise. The committed JSON and Markdown reports preserve
 the exact runner, package, and measurement-protocol evidence.
@@ -37,8 +37,8 @@ comparison fields.
 ## Evidence
 
 - Repository: `https://github.com/ILoveBuns/armbench-ci`
-- Successful native run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/30758735011`
-- Latest policy-enforced main run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/30882077004`
+- Successful native run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
+- Latest policy-enforced main run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
 - Demo video: `https://raw.githubusercontent.com/ILoveBuns/armbench-ci/main/assets/ArmBench-CI-demo.mp4`
 - Workflow: `.github/workflows/arm64-benchmark.yml`
 - Committed report: `results/arm64-report.md`
@@ -79,7 +79,7 @@ decision as workflow artifacts.
 ### Evidence links to use
 
 - Demo: `https://raw.githubusercontent.com/ILoveBuns/armbench-ci/main/assets/ArmBench-CI-demo.mp4`
-- Latest successful policy-enforced run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/30882077004`
+- Latest successful policy-enforced run: `https://github.com/ILoveBuns/armbench-ci/actions/runs/31321265023`
 - Committed report: `https://github.com/ILoveBuns/armbench-ci/blob/main/results/arm64-report.md`
 - Committed gate: `https://github.com/ILoveBuns/armbench-ci/blob/main/results/arm64-gate.md`
 
@@ -94,5 +94,5 @@ PyTorch pipeline, static quantization, or calibration-based quantization.
 - SHA-256: `4e3031eef42e2466360f19efd1d5b637895f2c6043eb6021cb94040228d0db82`
 
 The corrected video explicitly says dynamic INT8 weight quantization and shows
-the committed 2.26× median throughput result. It replaces the old artifact that
+the earlier valid 2.26× native-run throughput result recorded when it was made. It replaces the old artifact that
 contained stale static-quantization and 2.08× slide text.
