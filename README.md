@@ -17,6 +17,39 @@ GitHub Actions runs the benchmark on the official `ubuntu-24.04-arm` hosted
 runner, so the published artifact is native Arm64 evidence rather than an
 emulated estimate.
 
+## Native Arm64 optimization scorecard
+
+The optimization replaces the exported FP32 MLP weights with ONNX Runtime
+dynamic QInt8 weights. Model topology and the 800-example held-out evaluation
+set stay fixed, so the table isolates the representation change rather than
+comparing different models or workloads.
+
+| Native `aarch64` result | FP32 baseline | Dynamic INT8 | Change |
+|---|---:|---:|---:|
+| Model size | 271.0 KiB | 72.1 KiB | **73.39% smaller** |
+| Accuracy | 0.4163 | 0.4088 | **-0.0075** |
+| p50 latency | 0.0138 ms | 0.0130 ms | **1.07× faster** |
+| p95 latency | 0.0147 ms | 0.0134 ms | **1.10× faster** |
+| Median throughput | 1,189,746.8 samples/s | 2,689,066.6 samples/s | **2.26× higher** |
+
+These values come from the committed, machine-readable
+[`results/arm64-report.json`](results/arm64-report.json), produced on a four-CPU
+native Arm64 runner with ONNX Runtime 1.20.1. The validator recomputes every
+ratio from the raw FP32/INT8 measurements and rejects stale or inconsistent
+derived claims.
+
+### What changed technically
+
+1. Train one deterministic compact intent classifier and export a single FP32
+   ONNX baseline.
+2. Quantize weight tensors to signed QInt8 dynamically with ONNX Runtime; no
+   calibration dataset or static activation quantization is claimed.
+3. Run both artifacts through the identical warm-up, accuracy, latency, and
+   repeated full-test-set throughput protocol on native Arm64.
+4. Enforce the declared optimization budget in CI: native `aarch64`, at least
+   60% smaller and 1.5× throughput, at most 5% latency regression, and at most
+   0.02 accuracy loss.
+
 ## Run locally
 
 ```bash
