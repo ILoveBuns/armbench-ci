@@ -21,6 +21,12 @@ The workflow enforces those claims as a real CI policy: native Arm64, at least
 more than 0.02 accuracy loss. It produces a readable gate report and fails the
 pull request if any requirement is missed.
 
+The optimization is specifically ONNX Runtime dynamic QInt8 weight
+quantization of the same exported MLP graph. The FP32 and INT8 artifacts use
+the same held-out set and measurement protocol; the evidence gate recomputes
+all reported changes from raw measurements rather than trusting precomputed
+comparison fields.
+
 ## Reproduce
 
 1. Open the repository Actions page.
