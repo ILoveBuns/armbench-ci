@@ -36,6 +36,38 @@ class ValidationTest(unittest.TestCase):
         throughput = next(check for check in checks if check.name == "Median throughput speedup")
         self.assertFalse(throughput.passed)
 
+    def test_rejects_runtime_protocol_drift(self):
+        self.report["measurement"]["intra_op_threads"] = 0
+        checks = evaluate(self.report, self.policy)
+        protocol = next(
+            check
+            for check in checks
+            if check.name == "Measurement protocol: intra_op_threads"
+        )
+        self.assertFalse(protocol.passed)
+
+    def test_missing_comparison_metric_fails_closed(self):
+        del self.report["comparison"]["throughput_speedup"]
+        checks = evaluate(self.report, self.policy)
+        derivation = next(
+            check
+            for check in checks
+            if check.name == "Median throughput speedup derivation"
+        )
+        threshold = next(
+            check
+            for check in checks
+            if check.name == "Median throughput speedup"
+        )
+        self.assertFalse(derivation.passed)
+        self.assertFalse(threshold.passed)
+
+    def test_rejects_invalid_peak_rss(self):
+        self.report["peak_rss_bytes"] = 0
+        checks = evaluate(self.report, self.policy)
+        raw = next(check for check in checks if check.name == "Raw metrics")
+        self.assertFalse(raw.passed)
+
     def test_rejects_tampered_derived_metric_even_when_policy_passes(self):
         self.report["comparison"]["throughput_speedup"] = 99.0
         checks = evaluate(self.report, self.policy)

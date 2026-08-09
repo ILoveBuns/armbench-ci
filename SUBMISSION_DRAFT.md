@@ -18,8 +18,10 @@ the exact runner, package, and measurement-protocol evidence.
 
 The workflow enforces those claims as a real CI policy: native Arm64, at least
 60% size reduction, 1.5× median throughput, bounded latency regression, and no
-more than 0.02 accuracy loss. It produces a readable gate report and fails the
-pull request if any requirement is missed.
+more than 0.02 accuracy loss. It also verifies the declared single-threaded
+sequential protocol, positive high-water RSS, raw metric validity, and every
+derived comparison. It produces a readable gate report and fails the pull
+request if any requirement is missed or missing.
 
 The optimization is specifically ONNX Runtime dynamic QInt8 weight
 quantization of the same exported MLP graph. The FP32 and INT8 artifacts use
@@ -52,10 +54,10 @@ This is a small, deterministic benchmark designed to make an optimization
 trade-off auditable. It does not claim that INT8 accelerates every model, and it
 does not present the earlier x86_64 smoke run as Arm evidence.
 
-## Devpost replacement copy
+## Current Devpost copy
 
-The current public Devpost page still describes an old digits/PyTorch prototype.
-Replace that implementation description with the following text before judging:
+The public Devpost page uses the current ONNX implementation and evidence. Its
+core implementation description is maintained from the following text:
 
 ### What it does
 

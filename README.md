@@ -16,6 +16,9 @@ The benchmark reports:
 Both model variants use the same sequential, single-threaded ONNX Runtime
 session policy. The report's `peak_rss_bytes` value is the process high-water
 RSS, rather than a post-benchmark point sample.
+The CI gate independently requires that the report declares the same protocol,
+validates a positive high-water RSS, and fails closed when raw or derived
+fields are missing or non-finite.
 
 GitHub Actions runs the benchmark on the official `ubuntu-24.04-arm` hosted
 runner, so the published artifact is native Arm64 evidence rather than an
@@ -95,7 +98,8 @@ Teams often claim that quantization helps without publishing the accuracy,
 memory, and tail-latency trade-off on the target architecture. ArmBench CI turns
 that claim into a repeatable CI gate. `armbench-policy.json` requires native
 Arm execution, at least 60% size reduction and 1.5× median throughput, no more
-than 5% p50/p95 latency regression, and no more than 0.02 accuracy loss. A pull
+than 5% p50/p95 latency regression, no more than 0.02 accuracy loss, and the
+declared single-threaded sequential execution protocol. A pull
 request fails when any threshold is missed, and the Markdown gate report is
 published with the benchmark artifact. The included workload is intentionally
 small enough for a standard CPU-only cloud instance and can be replaced with a

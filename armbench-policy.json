@@ -1,5 +1,10 @@
 {
   "allowed_architectures": ["aarch64", "arm64"],
+  "required_measurement": {
+    "intra_op_threads": 1,
+    "inter_op_threads": 1,
+    "execution_mode": "sequential"
+  },
   "minimum_size_reduction_percent": 60.0,
   "minimum_throughput_speedup": 1.5,
   "minimum_p50_speedup": 0.95,
