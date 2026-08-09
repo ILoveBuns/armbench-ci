@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import argparse
 import json
-import os
 import platform
+import resource
 import statistics
 import time
 from pathlib import Path
@@ -21,6 +21,23 @@ from skl2onnx.common.data_types import FloatTensorType
 
 def percentile(values, q):
     return float(np.percentile(np.asarray(values, dtype=np.float64), q))
+
+
+def inference_session_options():
+    """Use a deterministic single-threaded execution policy for comparisons."""
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.inter_op_num_threads = 1
+    options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    return options
+
+
+def peak_rss_bytes():
+    """Return the process high-water RSS in bytes on supported Unix runners."""
+    high_water = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # Linux reports KiB; macOS reports bytes. The competition workflow is Linux,
+    # but keeping the conversion explicit avoids silently mislabeling local runs.
+    return int(high_water if platform.system() == "Darwin" else high_water * 1024)
 
 
 def train_and_export(workdir: Path):
@@ -67,7 +84,7 @@ def benchmark_model(
 ):
     session = ort.InferenceSession(
         str(path), providers=["CPUExecutionProvider"],
-        sess_options=ort.SessionOptions(),
+        sess_options=inference_session_options(),
     )
     input_name = session.get_inputs()[0].name
     sample = x_test[:1]
@@ -113,7 +130,6 @@ def main():
     model_dir = output.parent / "models"
     model_dir.mkdir(exist_ok=True)
     x_test, y_test, fp32_path, int8_path = train_and_export(model_dir)
-    process = psutil.Process(os.getpid())
     report = {
         "system": {
             "architecture": platform.machine(),
@@ -128,11 +144,14 @@ def main():
             "latency_trials": 5,
             "throughput_trials": 9,
             "throughput_statistic": "median",
+            "intra_op_threads": 1,
+            "inter_op_threads": 1,
+            "execution_mode": "sequential",
         },
         "fp32": benchmark_model(fp32_path, x_test, y_test),
         "int8": benchmark_model(int8_path, x_test, y_test),
     }
-    report["peak_rss_bytes"] = process.memory_info().rss
+    report["peak_rss_bytes"] = peak_rss_bytes()
     report["comparison"] = {
         "size_reduction_percent": 100 * (1 - report["int8"]["bytes"] / report["fp32"]["bytes"]),
         "p50_speedup": report["fp32"]["latency_ms_p50"] / report["int8"]["latency_ms_p50"],
